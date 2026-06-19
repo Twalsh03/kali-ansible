@@ -1,0 +1,5 @@
+pytest>=7.0
+pyyaml>=6.0
+yamllint>=1.28
+ansible-lint>=6.0
+ansible-core>=2.14
