@@ -2,8 +2,8 @@
 - name: Customize the Kali Linux VM
   hosts: localhost
   connection: local
-  become: yes
-  tasks: 
+  become: true
+  tasks:
 #    - name: Update and upgrade apt packages
 #      ansible.builtin.apt:
 #        update_cache: yes
@@ -27,21 +27,24 @@
         name: "{{ item }}"
         state: present
       loop: "{{ pip_packages }}"
+      no_log: true
 
     - name: Add the local user with bash shell
       ansible.builtin.user:
         name: "{{ local_user }}"
         shell: /bin/bash
         groups: sudo
-        append: yes
-      become: yes 
-  
+        append: true
+        password_lock: true
+      become: true
+      no_log: true
 
     - name: Install github tools
       ansible.builtin.git:
         repo: "{{ item.repo }}"
         dest: "{{ item.path }}/{{ item.dir_name }}"
+        version: "{{ item.version }}"
         force: true
       loop: "{{ git_repos }}"
       loop_control:
-        label: "{{item.repo}}"
+        label: "{{ item.repo }}"
