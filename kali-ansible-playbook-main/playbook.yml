@@ -3,7 +3,7 @@
   hosts: localhost
   connection: local
   become: yes
-  tasks: 
+  tasks:
 #    - name: Update and upgrade apt packages
 #      ansible.builtin.apt:
 #        update_cache: yes
@@ -34,8 +34,8 @@
         shell: /bin/bash
         groups: sudo
         append: yes
-      become: yes 
-  
+      become: yes
+
 
     - name: Install github tools
       ansible.builtin.git:

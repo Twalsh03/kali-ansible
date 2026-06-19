@@ -1,0 +1,9 @@
+---
+skip_list:
+  - yaml[line-length]
+  - name[missing]
+
+warn_list:
+  - experimental
+
+offline: true
