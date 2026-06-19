@@ -2,9 +2,9 @@
 # New user to add
 local_user: cyberchinna
 
-# Kali Linux Packages 
+# Kali Linux Packages
 apt_packages:
-  - assetfinder 
+  - assetfinder
   - bettercap
   - bloodhound
   - build-essential
@@ -44,43 +44,142 @@ apt_packages:
   - sherlock
   - smtp-user-enum
   - sublist3r
-  - xxd 
- 
+  - xxd
+# Pin pip packages to specific versions to prevent supply-chain attacks.
+# Review and update versions periodically.
 pip_packages:
-  - dnspython
-  - ldap3
-  - ldapdomaindump
-  - minikerberos
-  - mitm6
-  - python3-ldap
-  - uploadserver
-  - updog
+  - "dnspython>=2.7.0,<2.8.0"
+  - "ldap3>=2.9.1,<3.0.0"
+  - "ldapdomaindump>=0.9.4,<1.0.0"
+  - "minikerberos>=0.4.2,<0.5.0"
+  - "mitm6>=0.3.0,<0.4.0"
+  - "uploadserver>=5.2.0,<6.0.0"
+  - "updog>=2.0.0,<3.0.0"
+  - "python3-ldap>=0.9.8.4,<1.0.0"
 
-git_repos: 
-  - {path: "/opt/pentest-tools", dir_name: "PowerSploit", repo: "https://github.com/PowerShellMafia/PowerSploit"} 
-  - {path: "/opt/pentest-tools", dir_name: "Invoke-Obfuscation", repo: "https://github.com/danielbohannon/Invoke-Obfuscation.git"} 
-  - {path: "/opt/pentest-tools", dir_name: "Veil", repo: "https://github.com/Veil-Framework/Veil.git"}
-  - {path: "/opt/pentest-tools", dir_name: "Eviltree", repo: "https://github.com/t3l3machus/eviltree.git"} 
-  - {path: "/opt/pentest-tools", dir_name: "SeeYouCM-Thrief", repo: "https://github.com/trustedsec/SeeYouCM-Thief"}
-  - {path: "/opt/pentest-tools", dir_name: "PCredz", repo: "https://github.com/lgandx/PCredz"} 
-  - {path: "/opt/pentest-tools", dir_name: "ADRecon", repo: "https://github.com/sense-of-security/ADRecon.git"}
-  - {path: "/opt/pentest-tools", dir_name: "Kerbrute", repo: "https://github.com/ropnop/kerbrute"}
-  - {path: "/opt/pentest-tools", dir_name: "Scavenger", repo: "https://github.com/SpiderLabs/scavenger"} 
-  - {path: "/opt/pentest-tools", dir_name: "Chimera", repo: "https://github.com/tokyoneon/chimera"}
-  - {path: "/opt/pentest-tools", dir_name: "Evil-Winrm", repo: "https://github.com/Hackplayers/evil-winrm.git"}
-  - {path: "/opt/pentest-tools", dir_name: "WMIOps", repo: "https://github.com/FortyNorthSecurity/WMIOps"}
-  - {path: "/opt/pentest-tools", dir_name: "Impacket", repo: "https://github.com/mpgn/CrackMapExec"}
-  - {path: "/opt/pentest-tools", dir_name: "Exploit-suggester", repo: "https://github.com/jondonas/linux-exploit-suggester-2.git"}
-  - {path: "/opt/pentest-tools", dir_name: "SharpCollection", repo: "https://github.com/Flangvik/SharpCollection.git"}
-  - {path: "/opt/pentest-tools", dir_name: "Ntlm_theft", repo: "https://github.com/Greenwolf/ntlm_theft.git"}
-  - {path: "/opt/pentest-tools", dir_name: "Aspx-reverse-shell", repo: "https://github.com/borjmz/aspx-reverse-shell.git"}
-  - {path: "/opt/pentest-tools", dir_name: "adPEAS", repo: "https://github.com/61106960/adPEAS.git"}
-  - {path: "/opt/pentest-tools", dir_name: "hoaxshell", repo: "https://github.com/t3l3machus/hoaxshell.git"}
-  - {path: "/opt/pentest-tools", dir_name: "RDPChecker", repo: "https://github.com/Hypnoze57/RDPChecker.git"}
-  - {path: "/opt/pentest-tools", dir_name: "PEASS-ng", repo: "https://github.com/carlospolop/PEASS-ng.git"}
-  - {path: "/opt/pentest-tools", dir_name: "PlumHound", repo: "https://github.com/PlumHound/PlumHound.git"}
-  - {path: "/opt/pentest-tools", dir_name: "Bloodhound.py", repo: "https://github.com/dirkjanm/BloodHound.py.git"}
-    
-  # Web Tools   
-  - {path: "/opt/web-tools", dir_name: "Sqlmap", repo: "https://github.com/sqlmapproject/sqlmap.git"} 
+# Pin git repos to specific commit SHAs to prevent supply-chain attacks.
+# Review and update commits periodically after auditing upstream changes.
+git_repos:
+  - repo: "https://github.com/PowerShellMafia/PowerSploit"
+    path: "/opt/pentest-tools"
+    dir_name: "PowerSploit"
+    version: "d943001a7defb5e0d1657c2c986b9f0b13d33b62"
 
+  - repo: "https://github.com/danielbohannon/Invoke-Obfuscation.git"
+    path: "/opt/pentest-tools"
+    dir_name: "Invoke-Obfuscation"
+    version: "f20e7f843edd0a3a7716736e9eddfa423395dd26"
+
+  - repo: "https://github.com/Veil-Framework/Veil.git"
+    path: "/opt/pentest-tools"
+    dir_name: "Veil"
+    version: "09a583fff22e581c9d26bb6ee3ebe9aa22e74307"
+
+  - repo: "https://github.com/t3l3machus/eviltree.git"
+    path: "/opt/pentest-tools"
+    dir_name: "Eviltree"
+    version: "f6b04bc4601a5f48ba0bd81669ce1b6e0e814032"
+
+  - repo: "https://github.com/trustedsec/SeeYouCM-Thief"
+    path: "/opt/pentest-tools"
+    dir_name: "SeeYouCM-Thrief"
+    version: "08ff7ff4df9fc0d9661332eeaeb7e70ccb1fe59f"
+
+  - repo: "https://github.com/lgandx/PCredz"
+    path: "/opt/pentest-tools"
+    dir_name: "PCredz"
+    version: "18c57ee530a7e965480fc33aa97603d05a8c666c"
+
+  - repo: "https://github.com/sense-of-security/ADRecon.git"
+    path: "/opt/pentest-tools"
+    dir_name: "ADRecon"
+    version: "11881a24e9c8b207f31b56846809ce1fb189bcc9"
+
+  - repo: "https://github.com/ropnop/kerbrute"
+    path: "/opt/pentest-tools"
+    dir_name: "Kerbrute"
+    version: "9dad6e171abdc7491f587c793aa05411264a3393"
+
+  - repo: "https://github.com/SpiderLabs/scavenger"
+    path: "/opt/pentest-tools"
+    dir_name: "Scavenger"
+    version: "df517798776e10fcf5c70ff78828a6692ae4529b"
+
+  - repo: "https://github.com/tokyoneon/chimera"
+    path: "/opt/pentest-tools"
+    dir_name: "Chimera"
+    version: "7b1ffc5acf7e8399c90a84fc37a043c6da4136c5"
+
+  - repo: "https://github.com/Hackplayers/evil-winrm.git"
+    path: "/opt/pentest-tools"
+    dir_name: "Evil-Winrm"
+    version: "84a543cb878d5581ebcfd991a3a709aed8d56473"
+
+  - repo: "https://github.com/FortyNorthSecurity/WMIOps"
+    path: "/opt/pentest-tools"
+    dir_name: "WMIOps"
+    version: "86fe93b9f89cfb52c99ff13d88feaf6ba84b1353"
+
+  # NOTE: mpgn/CrackMapExec is no longer accessible (HTTP 403).
+  # The project has moved to https://github.com/Pennyw0rth/NetExec.
+  # The dir_name was misleadingly set to "Impacket" — corrected to "NetExec".
+  - repo: "https://github.com/Pennyw0rth/NetExec.git"
+    path: "/opt/pentest-tools"
+    dir_name: "NetExec"
+    version: "main"
+
+  - repo: "https://github.com/jondonas/linux-exploit-suggester-2.git"
+    path: "/opt/pentest-tools"
+    dir_name: "Exploit-suggester"
+    version: "efacd68b3128663b18baa10ef5738c737d2b11b4"
+
+  - repo: "https://github.com/Flangvik/SharpCollection.git"
+    path: "/opt/pentest-tools"
+    dir_name: "SharpCollection"
+    version: "c1646e40125ff0ca023eb6137a26ab09a4f23d43"
+
+  - repo: "https://github.com/Greenwolf/ntlm_theft.git"
+    path: "/opt/pentest-tools"
+    dir_name: "Ntlm_theft"
+    version: "9750e537444a411e99555155b3a32fad745ae3d4"
+
+  - repo: "https://github.com/borjmz/aspx-reverse-shell.git"
+    path: "/opt/pentest-tools"
+    dir_name: "Aspx-reverse-shell"
+    version: "f1d353e7492f477628692d00b84957af1b14b9e1"
+
+  - repo: "https://github.com/61106960/adPEAS.git"
+    path: "/opt/pentest-tools"
+    dir_name: "adPEAS"
+    version: "11d6f0ffc7fea9fb0b372283a8986e8edc50f2b1"
+
+  - repo: "https://github.com/t3l3machus/hoaxshell.git"
+    path: "/opt/pentest-tools"
+    dir_name: "hoaxshell"
+    version: "0ed1f97afd53cc4b7ee15eae621af6f2781d6b3b"
+
+  - repo: "https://github.com/Hypnoze57/RDPChecker.git"
+    path: "/opt/pentest-tools"
+    dir_name: "RDPChecker"
+    version: "b48c9fc60d6096db49efd643394a25fc4da7fc67"
+
+  - repo: "https://github.com/carlospolop/PEASS-ng.git"
+    path: "/opt/pentest-tools"
+    dir_name: "PEASS-ng"
+    version: "89b62c4e3bd6bfbb0b5e9c88721d5e36f4de99c7"
+
+  - repo: "https://github.com/PlumHound/PlumHound.git"
+    path: "/opt/pentest-tools"
+    dir_name: "PlumHound"
+    version: "932487b325acbeadc63ee2bb2f5e641e73ea0d43"
+
+  - repo: "https://github.com/dirkjanm/BloodHound.py.git"
+    path: "/opt/pentest-tools"
+    dir_name: "Bloodhound.py"
+    version: "5a7a6f9713c3063c3a831ddd689c046d253cb33b"
+
+  # Web Tools
+  - repo: "https://github.com/sqlmapproject/sqlmap.git"
+    path: "/opt/web-tools"
+    dir_name: "Sqlmap"
+    version: "cceda39208b5aad478de2c3f731df4239d9881f6"
