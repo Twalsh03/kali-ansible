@@ -2,40 +2,114 @@
 - name: Customize the Kali Linux VM
   hosts: localhost
   connection: local
-  become: yes
-  tasks: 
-#    - name: Update and upgrade apt packages
-#      ansible.builtin.apt:
-#        update_cache: yes
-#        upgrade: 'yes'
+  become: true
+  tasks:
 
+    # ── Validate required variables ─────────────────────────
+    - name: Validate required variables are defined
+      ansible.builtin.assert:
+        that:
+          - apt_packages is defined
+          - apt_packages | length > 0
+          - pip_packages is defined
+          - pip_packages | length > 0
+          - git_repos is defined
+          - git_repos | length > 0
+          - local_user is defined
+          - local_user | length > 0
+        fail_msg: >-
+          One or more required variables
+          (apt_packages, pip_packages, git_repos,
+          local_user) are missing or empty.
+          Check group_vars/localhost/main.yml.
+
+    # ── System update (opt-in) ──────────────────────────────
+    # - name: Update and upgrade apt packages
+    #   ansible.builtin.apt:
+    #     update_cache: true
+    #     upgrade: 'yes'
+
+    # ── APT packages ────────────────────────────────────────
     - name: Install Kali Linux packages
       ansible.builtin.apt:
         name: "{{ item }}"
         state: present
       loop: "{{ apt_packages }}"
+      register: apt_results
+      ignore_errors: true
 
-#    - name: Verify packages installation
-#      ansible.builtin.command:
-#        cmd: dpkg -s {{ item }}
-#      register: result
-#      failed_when: "'installed' not in result.stdout"
-#      loop: "{{ apt_packages }}"
+    - name: Verify installed packages
+      ansible.builtin.command:
+        cmd: "dpkg -s {{ item }}"
+      register: verify_results
+      failed_when: false
+      changed_when: false
+      loop: "{{ apt_packages }}"
 
+    - name: Warn about packages that failed to install
+      ansible.builtin.debug:
+        msg: >-
+          WARNING: Package '{{ item.item }}' is not
+          installed –
+          {{ item.stderr
+             | default(item.stdout)
+             | default('unknown error') }}
+      loop: "{{ verify_results.results }}"
+      loop_control:
+        label: "{{ item.item }}"
+      when: item.rc != 0
+
+    # ── Pip packages ────────────────────────────────────────
     - name: Install pip packages
       ansible.builtin.pip:
         name: "{{ item }}"
         state: present
       loop: "{{ pip_packages }}"
+      register: pip_results
+      ignore_errors: true
+      retries: 2
+      delay: 5
+      until: pip_results is not failed
 
+    - name: Warn about pip packages that failed
+      ansible.builtin.debug:
+        msg: >-
+          WARNING: pip package '{{ item.item }}'
+          failed to install –
+          {{ item.msg | default('unknown error') }}
+      loop: "{{ pip_results.results }}"
+      loop_control:
+        label: "{{ item.item }}"
+      when: item.failed | default(false)
+
+    # ── Local user ──────────────────────────────────────────
     - name: Add the local user with bash shell
       ansible.builtin.user:
         name: "{{ local_user }}"
         shell: /bin/bash
         groups: sudo
-        append: yes
-      become: yes 
-  
+        append: true
+      register: user_result
+
+    - name: Report user creation result
+      ansible.builtin.debug:
+        msg: >-
+          User '{{ local_user }}'
+          {{ 'created successfully'
+             if user_result.changed
+             else 'already exists' }}.
+
+    # ── Git repositories ────────────────────────────────────
+    - name: Ensure git tool directories exist
+      ansible.builtin.file:
+        path: "{{ item }}"
+        state: directory
+        mode: '0755'
+      loop: >-
+        {{ git_repos
+           | map(attribute='path')
+           | unique
+           | list }}
 
     - name: Install github tools
       ansible.builtin.git:
@@ -44,4 +118,64 @@
         force: true
       loop: "{{ git_repos }}"
       loop_control:
-        label: "{{item.repo}}"
+        label: "{{ item.repo }}"
+      register: git_results
+      ignore_errors: true
+      retries: 2
+      delay: 10
+      until: git_results is not failed
+
+    - name: Warn about git repos that failed to clone
+      ansible.builtin.debug:
+        msg: >-
+          WARNING: Failed to clone
+          '{{ item.item.repo }}' into
+          {{ item.item.path }}/{{ item.item.dir_name }}
+          – {{ item.msg | default('unknown error') }}
+      loop: "{{ git_results.results }}"
+      loop_control:
+        label: "{{ item.item.repo }}"
+      when: item.failed | default(false)
+
+    # ── Final summary ───────────────────────────────────────
+    - name: Collect failure summary
+      ansible.builtin.set_fact:
+        failed_apt: >-
+          {{ apt_results.results
+             | selectattr('failed', 'equalto', true)
+             | map(attribute='item')
+             | list }}
+        failed_pip: >-
+          {{ pip_results.results
+             | selectattr('failed', 'equalto', true)
+             | map(attribute='item')
+             | list }}
+        failed_git: >-
+          {{ git_results.results
+             | selectattr('failed', 'equalto', true)
+             | map(attribute='item.repo')
+             | list }}
+
+    - name: Print failure summary
+      ansible.builtin.debug:
+        msg: >-
+          SUMMARY –
+          Failed APT ({{ failed_apt | length }}):
+          {{ failed_apt | join(', ') or 'none' }};
+          Failed pip ({{ failed_pip | length }}):
+          {{ failed_pip | join(', ') or 'none' }};
+          Failed git ({{ failed_git | length }}):
+          {{ failed_git | join(', ') or 'none' }}
+
+    - name: Fail if any installations had errors
+      ansible.builtin.fail:
+        msg: >-
+          Some installations failed.
+          Review the warnings above.
+          Failed APT: {{ failed_apt | join(', ') }}.
+          Failed pip: {{ failed_pip | join(', ') }}.
+          Failed git: {{ failed_git | join(', ') }}.
+      when: >-
+        (failed_apt | length > 0) or
+        (failed_pip | length > 0) or
+        (failed_git | length > 0)
