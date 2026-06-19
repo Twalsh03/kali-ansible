@@ -1,0 +1,12 @@
+---
+- name: Install apt packages
+  ansible.builtin.apt:
+    name: "{{ packages_apt }}"
+    state: present
+  when: packages_apt | length > 0
+
+- name: Install pip packages
+  ansible.builtin.pip:
+    name: "{{ packages_pip }}"
+    state: present
+  when: packages_pip | length > 0

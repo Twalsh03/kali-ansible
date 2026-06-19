@@ -1,0 +1,8 @@
+---
+- name: Add the local user with configured shell
+  ansible.builtin.user:
+    name: "{{ user_setup_name }}"
+    shell: "{{ user_setup_shell }}"
+    groups: "{{ user_setup_groups }}"
+    append: true
+  when: user_setup_name | length > 0
