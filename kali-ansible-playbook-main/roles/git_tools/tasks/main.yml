@@ -1,0 +1,29 @@
+---
+- name: Ensure tool directories exist
+  ansible.builtin.file:
+    path: "{{ item.value }}"
+    state: directory
+    mode: "0755"
+  loop: "{{ git_tools_base_paths | dict2items }}"
+  loop_control:
+    label: "{{ item.value }}"
+
+- name: Install pentest tools from git
+  ansible.builtin.git:
+    repo: "{{ item.repo }}"
+    dest: "{{ git_tools_base_paths.pentest }}/{{ item.name }}"
+    force: true
+  loop: "{{ git_tools_pentest_repos }}"
+  loop_control:
+    label: "{{ item.name }}"
+  when: git_tools_pentest_repos | length > 0
+
+- name: Install web tools from git
+  ansible.builtin.git:
+    repo: "{{ item.repo }}"
+    dest: "{{ git_tools_base_paths.web }}/{{ item.name }}"
+    force: true
+  loop: "{{ git_tools_web_repos }}"
+  loop_control:
+    label: "{{ item.name }}"
+  when: git_tools_web_repos | length > 0

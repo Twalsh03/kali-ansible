@@ -1,0 +1,10 @@
+---
+# Base paths for each tool category - eliminates repeated path declarations
+git_tools_base_paths:
+  pentest: /opt/pentest-tools
+  web: /opt/web-tools
+
+# Simplified repo lists grouped by category.
+# Each entry only needs 'name' and 'repo'; the path is derived from the category.
+git_tools_pentest_repos: []
+git_tools_web_repos: []

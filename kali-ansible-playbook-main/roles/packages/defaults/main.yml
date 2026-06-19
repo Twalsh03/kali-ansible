@@ -1,0 +1,4 @@
+---
+# Default package lists (override in group_vars)
+packages_apt: []
+packages_pip: []
